@@ -1,6 +1,5 @@
 package com.example.placesintheworld
 
-import android.graphics.drawable.VectorDrawable
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -25,7 +24,6 @@ import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -36,18 +34,16 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.R
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
 import com.example.placesintheworld.data.DataSource
 import com.example.placesintheworld.model.TouristAttraction
 import com.example.placesintheworld.ui.theme.PlacesInTheWorldTheme
@@ -59,6 +55,8 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             PlacesInTheWorldTheme {
+                val navController = rememberNavController()
+
                 val scrollBehavior =
                     TopAppBarDefaults.enterAlwaysScrollBehavior(rememberTopAppBarState())
 
@@ -112,7 +110,18 @@ class MainActivity : ComponentActivity() {
                         )
                     }
                 ) { innerPadding ->
-                    MainMenu(innerPadding)
+                    NavHost(
+                        navController = navController,
+                        startDestination = "menuPrincipal",
+                        modifier = Modifier.padding(innerPadding)
+                    ) {
+                        composable("menuPrincipal") {
+                            MainMenu(
+                                modifier = Modifier.fillMaxSize(),
+                                navController = navController
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -120,7 +129,7 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun MainMenu(innerPadding: PaddingValues) {
+fun MainMenu(modifier: Modifier, navController: NavController) {
     LazyVerticalGrid(
         columns = GridCells.Fixed(1),
 
