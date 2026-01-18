@@ -4,11 +4,13 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -29,12 +31,19 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -121,6 +130,17 @@ class MainActivity : ComponentActivity() {
                                 navController = navController
                             )
                         }
+                        composable(
+                            route = "menuAtraccionTuristica/{nameId}/{imageId}"
+                        ) { backStackEntry ->
+                            val nameId = backStackEntry.arguments?.getString("nameId")!!.toInt()
+                            val imageId = backStackEntry.arguments?.getString("imageId")!!.toInt()
+
+                            TouristAttractionMenu(
+                                nameId = nameId,
+                                imageId = imageId
+                            )
+                        }
                     }
                 }
             }
@@ -132,20 +152,26 @@ class MainActivity : ComponentActivity() {
 fun MainMenu(modifier: Modifier, navController: NavController) {
     LazyVerticalGrid(
         columns = GridCells.Fixed(1),
-
         ) {
         items(DataSource.places) { place ->
-            TouristAttractionCard(place)
+            TouristAttractionCard(place, navController)
         }
     }
 }
 
 @Composable
-fun TouristAttractionCard(place: TouristAttraction) {
+fun TouristAttractionCard(
+    place: TouristAttraction,
+    navController: NavController
+) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { },
+            .clickable {
+                navController.navigate(
+                    "menuAtraccionTuristica/${place.name}/${place.image}"
+                )
+            },
         elevation = CardDefaults.cardElevation(6.dp),
         shape = MaterialTheme.shapes.medium
     ) {
@@ -170,6 +196,77 @@ fun TouristAttractionCard(place: TouristAttraction) {
 }
 
 @Composable
-fun TouristAttractionMenu() {
+fun TouristAttractionMenu(
+    @StringRes nameId: Int,
+    @DrawableRes imageId: Int
+) {
+    var rotationY by remember { mutableStateOf(0f) }
+    var scaleX by remember { mutableStateOf(1f) }
+    var scaleY by remember { mutableStateOf(1f) }
+    var alpha by remember { mutableStateOf(1f) }
+    var blur by remember { mutableStateOf(0f) }
 
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp)
+    ) {
+
+        Text(
+            text = stringResource(nameId),
+            style = MaterialTheme.typography.headlineMedium
+        )
+
+        Image(
+            painter = painterResource(imageId),
+            contentDescription = null,
+            modifier = Modifier
+                .fillMaxWidth()
+                .aspectRatio(16f / 9f)
+                .graphicsLayer {
+                    rotationY = rotationY
+                    scaleX = scaleX
+                    scaleY = scaleY
+                    this.alpha = alpha
+                }
+                .blur(blur.dp)
+        )
+
+        Spacer(modifier = Modifier.padding(8.dp))
+
+        Text("Rotación Y")
+        Slider(
+            value = rotationY,
+            onValueChange = { rotationY = it },
+            valueRange = 0f..360f
+        )
+
+        Text("Escala X")
+        Slider(
+            value = scaleX,
+            onValueChange = { scaleX = it },
+            valueRange = 0.5f..2f
+        )
+
+        Text("Escala Y")
+        Slider(
+            value = scaleY,
+            onValueChange = { scaleY = it },
+            valueRange = 0.5f..2f
+        )
+
+        Text("Transparencia")
+        Slider(
+            value = alpha,
+            onValueChange = { alpha = it },
+            valueRange = 0.1f..1f
+        )
+
+        Text("Desenfoque")
+        Slider(
+            value = blur,
+            onValueChange = { blur = it },
+            valueRange = 0f..20f
+        )
+    }
 }
